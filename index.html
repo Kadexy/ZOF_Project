@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ZOF Solver</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Zero of Functions (ZOF) Solver</h1>
+    <form method="POST">
+        <label>Method:</label>
+        <select name="method" id="method" onchange="toggleFields()">
+            <option value="1">Bisection</option>
+            <option value="2">Regula Falsi</option>
+            <option value="3">Secant</option>
+            <option value="4">Newton-Raphson</option>
+            <option value="5">Fixed Point Iteration</option>
+            <option value="6">Modified Secant</option>
+        </select><br>
+        
+        <label>f(x):</label><input type="text" name="expr" required><br>
+        
+        <div id="common">
+            <label>Tolerance:</label><input type="text" name="tol" value="1e-6"><br>
+            <label>Max Iterations:</label><input type="text" name="max_iter" value="100"><br>
+        </div>
+        
+        <div id="ab" style="display:none;">
+            <label>a:</label><input type="text" name="a"><br>
+            <label>b:</label><input type="text" name="b"><br>
+        </div>
+        
+        <div id="x0x1" style="display:none;">
+            <label>x0:</label><input type="text" name="x0"><br>
+            <label>x1:</label><input type="text" name="x1"><br>
+        </div>
+        
+        <div id="x0" style="display:none;">
+            <label>x0:</label><input type="text" name="x0"><br>
+        </div>
+        
+        <div id="g_expr" style="display:none;">
+            <label>g(x):</label><input type="text" name="g_expr"><br>
+        </div>
+        
+        <div id="delta" style="display:none;">
+            <label>Delta:</label><input type="text" name="delta" value="1e-4"><br>
+        </div>
+        
+        <button type="submit">Solve</button>
+    </form>
+    
+    {% if result %}
+        {% if result.error %}
+            <p>Error: {{ result.error }}</p>
+        {% else %}
+            <h2>Results</h2>
+            <p>Final Root: {{ result.root }}</p>
+            <p>Final Error: {{ result.error }}</p>
+            <p>Iterations: {{ result.iters }}</p>
+            <table>
+                <tr><th>Iter</th><th>x</th><th>f(x)</th><th>Error</th></tr>
+                {% for it in result.details %}
+                <tr><td>{{ it[0] }}</td><td>{{ "%.6f"|format(it[1]) }}</td><td>{{ "%.6f"|format(it[2]) }}</td><td>{{ "%.6f"|format(it[3]) }}</td></tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+    {% endif %}
+    
+    <script>
+        function toggleFields() {
+            const method = document.getElementById('method').value;
+            document.getElementById('ab').style.display = (method == 1 || method == 2) ? 'block' : 'none';
+            document.getElementById('x0x1').style.display = (method == 3) ? 'block' : 'none';
+            document.getElementById('x0').style.display = (method == 4 || method == 5 || method == 6) ? 'block' : 'none';
+            document.getElementById('g_expr').style.display = (method == 5) ? 'block' : 'none';
+            document.getElementById('delta').style.display = (method == 6) ? 'block' : 'none';
+        }
+        toggleFields();
+    </script>
+</body>
+</html>
